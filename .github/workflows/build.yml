@@ -1,0 +1,22 @@
+name: Build Keyscout
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S keyscout -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keyscout-${{ matrix.os }}
+          path: |
+            build/Keyscout_artefacts/Release/VST3
+            build/Keyscout_artefacts/Release/AU
